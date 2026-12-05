@@ -388,6 +388,55 @@ if(document.readyState!=='loading')run();else document.addEventListener('DOMCont
 window.addEventListener('hashchange',function(){setTimeout(act,60)});
 })();
 </script>
+<style id="cdock">
+#mbar{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#mbar button{all:unset;box-sizing:border-box;cursor:pointer;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#F7F3EC;font:500 10px Jost,sans-serif;letter-spacing:.16em}
+#mbar button:focus-visible,#mbar a:focus-visible{outline:2px solid #C9A46C;outline-offset:-2px}
+@media (min-width:901px){
+#mbar{display:flex!important;position:fixed!important;left:auto!important;right:28px!important;bottom:28px!important;border:1px solid #3A342C!important;box-shadow:0 18px 40px rgba(0,0,0,.28);z-index:130}
+#mbar{background:#15130F}
+#mbar a,#mbar button{min-height:54px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:0 20px;color:#F7F3EC;text-decoration:none;font:500 11px Jost,sans-serif;letter-spacing:.16em}
+#mbar a.g{background:#C9A46C;color:#15130F}
+#mbar a + a,#mbar a + button,#mbar button + a{border-left:1px solid #3A342C}
+#mbar a:hover,#mbar button:hover{background:#221F1A}
+#mbar a.g:hover{background:#D8B57E}
+}
+#calcdlg{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center}
+#calcdlg[hidden]{display:none}
+#calcdlg .cd-back{position:absolute;inset:0;background:rgba(14,13,10,.72);backdrop-filter:blur(3px)}
+#calcdlg .cd-box{font-family:Jost,sans-serif;color:#15130F;position:relative;background:#F7F3EC;width:min(1080px,94vw);max-height:90vh;overflow:auto;padding:28px 40px 40px;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:cdin .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes cdin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#calcdlg .cd-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#calcdlg .cd-x{all:unset;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#15130F}
+#calcdlg .cd-tabs{display:flex;gap:0;border-bottom:1px solid #D6CCBB;margin-bottom:28px}
+#calcdlg .cd-tabs button{all:unset;cursor:pointer;padding:14px 22px;font:500 12px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7A7064;border-bottom:2px solid transparent;margin-bottom:-1px}
+#calcdlg .cd-tabs button{background:none!important}
+#calcdlg .cd-tabs button[aria-selected="true"]{color:#15130F!important;border-bottom-color:#C9A46C}
+#calcdlg .cd-p{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+#calcdlg .cd-p[hidden]{display:none}
+#calcdlg .cd-p .h2{font-size:40px}
+#calcdlg .cd-p .eb{display:none}
+body.cd-open{overflow:hidden}
+@media (max-width:900px){#calcdlg .cd-box{width:100vw;max-height:100%;height:100%;padding:16px 18px 90px}#calcdlg .cd-p .h2{font-size:30px}#calcdlg .cd-p form{padding:24px!important}}
+@media (prefers-reduced-motion:reduce){#calcdlg .cd-box{animation:none}}
+</style>
+<script>
+(function(){
+function q(s,r){return (r||document).querySelector(s)}
+function dlg(){return document.getElementById('calcdlg')}
+var last=null;
+function open(tab){var d=dlg();if(!d)return;last=document.activeElement;d.hidden=false;document.body.classList.add('cd-open');sel(tab||'cost');setTimeout(function(){var x=q('.cd-x',d);x&&x.focus()},30)}
+function close(){var d=dlg();if(!d||d.hidden)return;d.hidden=true;document.body.classList.remove('cd-open');if(last&&last.focus)last.focus()}
+function sel(t){var d=dlg();d.querySelectorAll('[data-cdt]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.cdt===t?'true':'false')});d.querySelectorAll('[data-cdp]').forEach(function(p){p.hidden=p.dataset.cdp!==t})}
+document.addEventListener('click',function(e){var o=e.target.closest('[data-calc-open]');if(o){e.preventDefault();open(o.dataset.calcOpen);return}
+ var d=dlg();if(!d||d.hidden)return;
+ if(e.target.closest('[data-cd-close]')){close();return}
+ var t=e.target.closest('[data-cdt]');if(t){sel(t.dataset.cdt);return}
+ if(e.target.closest('#calcdlg a[href^="#"]'))close()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+window.addEventListener('hashchange',close);
+})();
+</script>
 </head>
 <body>
 <section class="route" data-route="home" aria-label="Home" hidden><div class="pg">
@@ -3375,7 +3424,36 @@ window.addEventListener('hashchange',function(){setTimeout(act,60)});
 </div></div>
 <div id="lb" hidden role="dialog" aria-label="Image viewer"><div class="lbi"></div><div class="lbc"></div>
 <button type="button" id="lbx" aria-label="Close">&#10005;</button><button type="button" id="lbp" aria-label="Previous image">&#8592;</button><button type="button" id="lbn" aria-label="Next image">&#8594;</button></div>
-<nav id="mbar" aria-label="Quick actions"><a href="tel:+912245119105"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A46C" stroke-width="1.4" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>CALL</a><a href="#contact"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A46C" stroke-width="1.4" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>WHATSAPP</a><a href="#contact" class="g"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15130F" stroke-width="1.4" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>SITE VISIT</a></nav>
+<div id="calcdlg" role="dialog" aria-modal="true" aria-labelledby="cdt" hidden>
+<div class="cd-back" data-cd-close></div>
+<div class="cd-box">
+<div class="cd-top"><span id="cdt" class="eb">Homebuyer calculators</span><button type="button" class="cd-x" data-cd-close aria-label="Close calculators"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="cd-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-cdt="cost">All-in cost</button><button type="button" role="tab" aria-selected="false" data-cdt="emi">EMI</button></div>
+<div class="cd-p" data-costcalc data-cdp="cost">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px"><span class="eb">True cost calculator</span><h2 class="h2">Know your all-in cost, upfront.</h2>
+<p class="lead">Agreement value plus stamp duty, registration and GST, worked out for homes within Mumbai (BMC) limits. No surprises at registration.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.7; color: #5E5850">Indicative only. Stamp duty is charged on the higher of the agreement value and the ready reckoner value. Rates: 6% for a man or joint buyers, 5% for a woman buying in her sole name (both include 1% metro cess); registration 1% capped at ₹30,000; GST 5% on under-construction homes (1% if affordable). Confirm with your advisor before booking.</p></div>
+<form style="flex: 1 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACA; padding: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 28px; align-content: start">
+<label class="f" style="grid-column: 1 / -1">Agreement value (₹)<input type="text" inputmode="numeric" data-cost-in="price" value="17000000"></label>
+<label class="f">Buyer<select data-cost-in="buyer"><option value="6">Man, or joint buyers</option><option value="5">Woman (sole owner)</option></select></label>
+<label class="f">Stage<select data-cost-in="stage"><option value="uc">Under construction</option><option value="ready">Ready to move (with OC)</option></select></label>
+<label style="grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; font-size: 14px; color: #5E5850"><input type="checkbox" data-cost-in="afford" style="width: 20px; height: 20px; margin: 0; accent-color: #7A5C2E">Affordable housing (up to ₹45 lakh and 60 m² carpet in metros)</label>
+<div style="grid-column: 1 / -1; border-top: 1px solid #15130F"><div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #D6CCBB"><span style="color: #5E5850">Agreement value</span><span data-cost-out="price" class="" style="font-size: 17px">-</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #D6CCBB"><span style="color: #5E5850">Stamp duty</span><span data-cost-out="sd" class="" style="font-size: 17px">-</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #D6CCBB"><span style="color: #5E5850">Registration fee</span><span data-cost-out="reg" class="" style="font-size: 17px">-</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #D6CCBB"><span style="color: #5E5850">GST</span><span data-cost-out="gst" class="" style="font-size: 17px">-</span></div><div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #D6CCBB; font-weight: 600"><span style="color: #15130F">All-in cost</span><span data-cost-out="total" class="ser" style="font-size: 30px">-</span></div></div>
+<a href="#contact" class="btn" style="grid-column: 1 / -1; justify-self: start">Get the exact cost sheet <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</form></div><div class="cd-p" data-emi data-cdp="emi" hidden>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px"><span class="eb">EMI calculator</span><h2 class="h2">Plan your monthly outgo.</h2>
+<p class="lead">Move the sliders to see your estimated EMI, total interest and total amount payable. Indicative only: your lender confirms the final rate and eligibility.</p></div>
+<form style="flex: 1 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E3DACA; padding: 40px; display: flex; flex-direction: column; gap: 26px">
+<label class="emr"><span>Loan amount</span><b data-emi-out="amt"></b><input type="range" min="1000000" max="50000000" step="100000" value="12000000" data-emi-in="amt"></label>
+<label class="emr"><span>Interest rate (% a year)</span><b data-emi-out="rate"></b><input type="range" min="6" max="13" step="0.05" value="8.5" data-emi-in="rate"></label>
+<label class="emr"><span>Tenure (years)</span><b data-emi-out="yrs"></b><input type="range" min="5" max="30" step="1" value="20" data-emi-in="yrs"></label>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 24px; border-top: 1px solid #15130F">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #5E5850; font-weight: 500">Monthly EMI</span><span class="ser" data-emi-out="emi" style="font-size: 34px">-</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #5E5850; font-weight: 500">Total interest</span><span class="ser" data-emi-out="int" style="font-size: 24px">-</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #5E5850; font-weight: 500">Total payable</span><span class="ser" data-emi-out="tot" style="font-size: 24px">-</span></div></div>
+</form></div>
+</div></div>
+<nav id="mbar" aria-label="Quick actions"><a href="tel:+912245119105"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A46C" stroke-width="1.4" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>CALL</a><a href="#contact"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A46C" stroke-width="1.4" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>WHATSAPP</a><button type="button" data-calc-open="cost" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A46C" stroke-width="1.4" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2M16 14v4"/></svg>CALCULATOR</button><a href="#contact" class="g"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15130F" stroke-width="1.4" aria-hidden="true"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>SITE VISIT</a></nav>
 <div id="pv"><div id="pvp" hidden><div class="pvh">Page index</div><div class="ng"><span class="ngt">Main pages</span><a href="#home" data-nav="home">Home</a><a href="#about" data-nav="about">About us</a><a href="#projects" data-nav="projects">Projects</a><a href="#verticals" data-nav="verticals">Business verticals</a><a href="#blog" data-nav="blog">Blog</a><a href="#article" data-nav="article">Blog article</a><a href="#contact" data-nav="contact">Contact</a><a href="#homebuyers" data-nav="homebuyers">Homebuyer's corner</a><a href="#quality" data-nav="quality">Construction quality</a></div><div class="ng"><span class="ngt">SNG Shreedhi, Jogeshwari East</span><a href="#shreedhi" data-nav="shreedhi">SNG Shreedhi: Overview</a><a href="#paridhan-amenities" data-nav="paridhan-amenities">SNG Shreedhi: Amenities</a><a href="#paridhan-plans" data-nav="paridhan-plans">SNG Shreedhi: Floor plans and pricing</a><a href="#paridhan-interiors" data-nav="paridhan-interiors">SNG Shreedhi: Specifications</a><a href="#paridhan-location" data-nav="paridhan-location">SNG Shreedhi: Location</a><a href="#paridhan-gallery" data-nav="paridhan-gallery">SNG Shreedhi: Gallery</a><a href="#paridhan-updates" data-nav="paridhan-updates">SNG Shreedhi: Construction updates</a></div><div class="ng"><span class="ngt">Other projects</span><a href="#kenorita" data-nav="kenorita">Kenorita (commercial), Jogeshwari</a><a href="#balaji" data-nav="balaji">Balaji Heights, Nagpur</a><a href="#kalash" data-nav="kalash">Kalash Darshan, Titwala</a><a href="#siddhi" data-nav="siddhi">Siddhi Vinayak Residency, Nagpur</a><a href="#pipla" data-nav="pipla">Pipla Township, Nagpur</a><a href="#cluster" data-nav="cluster">Cluster Development, Thane</a><a href="#karjat" data-nav="karjat">Luxury Villas, Karjat</a></div><div class="ng"><span class="ngt">More</span><a href="#partners" data-nav="partners">Channel partners</a><a href="#redevelopment" data-nav="redevelopment">Redevelopment</a><a href="#careers" data-nav="careers">Careers</a><a href="#privacy" data-nav="privacy">Privacy policy</a><a href="#disclaimer" data-nav="disclaimer">Disclaimer</a><a href="#thank-you" data-nav="thank-you">Thank you</a><a href="#not-found" data-nav="not-found">404 page</a></div></div><button type="button" id="pvb">Page index</button></div>
 <div id="toast" hidden role="status"></div>
 <script>window.PLAN_A='implana';window.PLAN_B='implanb';window.SNG_P=[{"n": "SNG Shreedhi", "r": "shreedhi", "l": "Jogeshwari East, Mumbai", "s": "new launch", "t": "apartments", "b": "2 & 3 BHK · 592 to 901 sq ft", "c": "mumbai", "i": "imbb7b4f9a"}, {"n": "Balaji Heights", "r": "balaji", "l": "Dighori, Nagpur", "s": "ongoing", "t": "apartments", "b": "2 & 3 BHK · 56 homes", "c": "nagpur", "i": "imc6f8f9ca"}, {"n": "Kalash Darshan", "r": "kalash", "l": "Titwala, Kalyan", "s": "ongoing", "t": "township", "b": "1 BHK (EWS) & 2 BHK", "c": "kalyan", "i": "im1d3b186b"}, {"n": "Siddhi Vinayak Residency", "r": "siddhi", "l": "Gokul Nagar, Nagpur", "s": "ongoing", "t": "apartments", "b": "2 & 3 BHK", "c": "nagpur", "i": "im8ae3c2bc"}, {"n": "Shree Nidhish Kenorita", "r": "kenorita", "l": "Jogeshwari, Mumbai", "s": "upcoming", "t": "commercial", "b": "Offices and retail", "c": "mumbai", "i": "im9a47ffb7"}, {"n": "Pipla Township", "r": "pipla", "l": "Pipla, Nagpur", "s": "upcoming", "t": "township", "b": "1,210 homes on 8 acres", "c": "nagpur", "i": "imfb9d7d75"}, {"n": "Cluster Development", "r": "cluster", "l": "Thane, Mumbai", "s": "upcoming", "t": "mixed", "b": "2 & 3 BHK with commercial", "c": "thane", "i": "im19f341a6"}, {"n": "Luxury Villas", "r": "karjat", "l": "Karjat", "s": "upcoming", "t": "villas", "b": "3 & 4 BHK villas", "c": "karjat", "i": "im131cea9b"}, {"n": "Anay Residency & Commercial", "r": "projects", "l": "Swavalambi", "s": "completed", "t": "mixed", "b": "Delivered 2008", "c": "nagpur", "i": "im88593426"}, {"n": "Aruja Enclave", "r": "projects", "l": "Nagpur", "s": "completed", "t": "apartments", "b": "Delivered 2010", "c": "nagpur", "i": "im6af6f8ff"}, {"n": "Gangadhar Shree", "r": "projects", "l": "Jayprakash Nagar", "s": "completed", "t": "apartments", "b": "Delivered 2013", "c": "nagpur", "i": "im20ed5c3f"}, {"n": "Dharampeth Residential", "r": "projects", "l": "Dharampeth, Nagpur", "s": "completed", "t": "apartments", "b": "Delivered 2016", "c": "nagpur", "i": "ime06ed5e0"}];window.SNG_HERO=["im105c4120", "imf217ccbe", "imdbd84170", "im31c50f6f", "im8c0d4da7", "im8ae3c2bc"];</script>
